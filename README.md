@@ -95,6 +95,10 @@ python3 scripts/draw_builds.py                            # comprobar las cajas 
 bash scripts/compress.sh renders/video_v1.mp4             # o MAXMB=50 para un límite de tamaño
 ```
 
+## Licencia
+
+MIT (ver `LICENSE`). Cubre el código y los textos de este repositorio. Las herramientas que instala `setup.sh` (HyperFrames, Kokoro, Parakeet, Playwright, ffmpeg…) tienen sus propias licencias.
+
 ## Para mejorar el kit
 
 - Un cambio en `template/scripts/record.mjs` o `template/compose/build.py` vale para los papers nuevos. Los existentes conservan su copia; si quieres actualizarlos, copia el archivo a su `Videos/`.
