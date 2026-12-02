@@ -31,7 +31,10 @@ if [ ! -d "$HF_ENV" ]; then
   "$CONDA" create -y -n hfvideo -c conda-forge python=3.11 "nodejs>=22.19" ffmpeg
 fi
 "$HF_ENV/bin/node" -e 'const [a,b]=process.versions.node.split(".").map(Number); if (a<22||(a===22&&b<19)) {console.error("Node "+process.versions.node+" < 22.19"); process.exit(1)}'
-"$HF_ENV/bin/python" -m pip install -q --upgrade kokoro-onnx soundfile numpy pillow
+"$HF_ENV/bin/python" -m pip install -q --upgrade kokoro-onnx soundfile numpy pillow pyyaml
+# paper readers: poppler (PDF text, figures at 300 dpi) and pandoc (Word)
+for b in pdftotext pandoc; do [ -x "$HF_ENV/bin/$b" ] || NEED=1; done
+[ -n "${NEED:-}" ] && "$CONDA" install -y -n hfvideo -c conda-forge poppler pandoc
 export PATH="$HF_ENV/bin:$PATH" HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 HYPERFRAMES_PYTHON="$HF_ENV/bin/python"
 
 say "Node tools in $TOOLS (HyperFrames, Playwright, Chromium)"
@@ -51,6 +54,11 @@ mkdir -p "$HOME/.claude/skills"
 ln -sfn "$TPL/skill" "$HOME/.claude/skills/paper-video"
 ls -l "$HOME/.claude/skills/paper-video"
 
+say "pv command"
+mkdir -p "$HOME/.local/bin"; ln -sfn "$TPL/pv" "$HOME/.local/bin/pv"
+case ":$PATH:" in *":$HOME/.local/bin:"*) echo "pv -> $TPL/pv" ;; *) echo "pv linked in ~/.local/bin (add it to PATH: export PATH=\"\$HOME/.local/bin:\$PATH\")" ;; esac
+
 say "done"
 echo "Also needed in Claude: the Figma connector (claude.ai → Settings → Connectors → Figma) for the storyboard and figures."
-echo "New video:  bash \"$TPL/new_video.sh\" <paper folder>     or ask Claude: \"haz el video del paper en <carpeta>\""
+echo "Check:      pv doctor"
+echo "New video:  pv new <paper folder>      or in Claude Code: /paper-video new <paper folder>"

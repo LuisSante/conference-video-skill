@@ -13,6 +13,21 @@ Kit (from here on `$KIT`): the folder that contains this skill's `skill/` folder
 
 Talk to the user in Spanish. The video's language is whatever they ask for (English by default).
 
+## Subcommands
+
+The first word of the skill's arguments selects a subcommand. Each one is a thin layer over `pv` (`$KIT/pv`, also on PATH as `pv`); run it and explain the result in Spanish.
+
+| Invocation | Do |
+|---|---|
+| `/paper-video install` | `pv install` (= setup.sh). Then `pv doctor`; for every ❌, fix it or tell the user what they must do (e.g. connect Figma, add `~/.local/bin` to PATH) |
+| `/paper-video doctor [Videos]` | `pv doctor [Videos]`. Also check the Figma connector with its `whoami` tool. Report ❌ first, each with its fix |
+| `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, PDF or Word: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`, summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
+| `/paper-video status [Videos]` | `pv status`: stage 1–7, stale parts (voice newer than a recording, composition older than its inputs) and the next step. Continue from there if the user agrees |
+| `/paper-video render [Videos]` | Snapshot review first (step 5), then `pv render`: build, check (stops on errors), `renders/<output_name>_vN.mp4` and the compressed copy (`max_size_mb` respected) |
+| no subcommand, or a request like "haz el video del paper…" | the full flow below, starting with `pv doctor` and `pv new` (or `pv status` if `Videos/` exists) |
+
+`inputs/video.yaml` is the single place for the video's settings: venue, anonymity, authors, language, voice, speed, length and size limits, output name, paper source/PDF/title, Figma file, systems (key, name, url, start command, login URL, `login_env` = name of the credential variables, case, what to show), figures, notes. Read it at the start of every session and keep it up to date.
+
 ## Tools
 
 | Tool | What it is for |
@@ -29,9 +44,9 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
 
 ## 0. Setup and inputs
 
-1. **Tools.** Check them: `~/.cache/paper-video/tools/node_modules` and `$(conda info --base)/envs/hfvideo` must exist. If anything is missing, run `bash "$KIT/setup.sh"`; it is safe to re-run. The Figma connector must be connected; if it isn't, ask the user to connect it.
-2. **Folder.** Run `bash "$KIT/new_video.sh" <paper folder>`. If `Videos/` already exists, resume from where it is.
-3. **Read the paper.** Read all of it (abstract, intro, design goals, method, study, results, figures, tables) before asking anything.
+1. **Tools.** Run `pv doctor`. If anything is ❌, run `pv install` (safe to re-run). Check the Figma connector with its `whoami` tool; if it is not connected, ask the user to connect it.
+2. **Folder.** Run `pv new <paper folder>`. If `Videos/` already exists, run `pv status` and resume from the stage it reports.
+3. **Read the paper.** Start from `inputs/paper/summary.md` and `inputs/paper/text.txt`, then read the sources themselves (abstract, intro, design goals, method, study, results, figures, tables) before asking anything. The figures are already PNG in `compose/assets/img/figures/`.
 4. **Ask once, in one message, only what you cannot get from the paper:**
    - venue and year;
    - whether the video must be anonymous;
@@ -41,6 +56,8 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
    - credentials, if needed;
    - the Figma file and page;
    - any material that is missing (figure sources, data).
+
+   Write every answer into `inputs/video.yaml`, then run `pv doctor <Videos>` until only expected ⚠️ remain.
 
    Credentials go only in environment variables on the command line (`APP_USER=… APP_PASS=… node scripts/login.mjs`). Never write them in a file.
 
@@ -101,6 +118,9 @@ On the agreed page:
    - Scrolling: use `h.smooth(sel, s)`, never wheel loops. Never start two scrolls on the same container at once. `record.mjs` warns when an action runs late.
    - Zoom targets: call `h.mark('name', sel[, sel2])` to save the box the camera should zoom to.
    - Documents: prefer preloaded documents and cached results.
+   - Selections: box exactly one paragraph (or the unit the user names), computed at take time from its text (first and last line in the PDF text layer) plus a small padding, never a fixed rectangle that may catch neighbours.
+   - Drawing or box-selection tools: the take renders at 2× with CSS zoom, so tools that compute `clientX - rect.left` draw the box 2× too far (often off screen: "nothing happens"). Set `zoomMouseFix: '<selector of the drawing area>'` in the session.
+   - Slow server actions (an LLM call): measure their latency in a probe first. The voice must leave that time (describe what is appearing), and the action should wait for the app's own signal (a toast, a new element) rather than a fixed delay.
 4. **Record.** Run `node scripts/record.mjs <session>`, then `bash scripts/contact_sheet.sh clips/<s>.mp4 <png> <start> 3`. Look at the contact sheet: every action visible, nothing blocked, no tooltips or stray widgets.
 
 ## 5. Composition
@@ -122,8 +142,7 @@ On the agreed page:
 
 ## 6. Render and delivery
 
-- **Render.** Run `npx hyperframes render . -o ../renders/<name>_vN.mp4 --video-frame-format png`. Keep earlier versions and never overwrite.
-- **Compress.** Run `bash ../scripts/compress.sh ../renders/<name>_vN.mp4` (CRF 26, about ¼ of the size). Use `MAXMB=<n>` for a hard limit. Compare a crop of the smallest UI text against the original.
+- **Render and compress.** Run `pv render`. It builds, checks (stops on errors), renders `renders/<output_name>_vN.mp4` with the next free N (earlier versions are never overwritten) and writes the compressed copy (CRF 26, about ¼ of the size, or two-pass to `max_size_mb`). Compare a crop of the smallest UI text against the original.
 - **Optional:**
   - `NOCAP=1 python3 build.py` for a version without subtitles;
   - `scripts/speedup.py` to speed up the silences;

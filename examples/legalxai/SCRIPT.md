@@ -44,6 +44,7 @@ In the demos, a zoom is shown as a rectangle on the recording in the system's co
 | S02 | Motivation: the task | 02 Motivation – the task | – |
 | S03 | Motivation: the gap | 03 Motivation – the gap | – |
 | S04 | Highlights or justifications? | 04 Question (3 design decisions) | – |
+| S04b | LegalAnalytics requirements | 04b LA design goals R1–R3 | – |
 | S05 | Design goals | 05 Design goals D1–D4 | – |
 | S06 | Two workflows | 06 Two workflows (fig_workflows) | – |
 | S07 | Section: LegalAnalytics | 07 Section card | – |
@@ -52,6 +53,7 @@ In the demos, a zoom is shown as a rectangle on the recording in the system's co
 | S10 | LegalXplain demo | 10 Demo – LX (recording + zooms) | `lx` |
 | S11 | Results: preference | 11 Results – preference (constructs + choices) | – |
 | S12 | Results: reliance | 12 Results – reliance | – |
+| S12b | Design guidelines | 12b Design guidelines G1–G5 | – |
 | S13 | Closing | 13 Closing | – |
 
 ---
@@ -76,8 +78,13 @@ In the demos, a zoom is shown as a rectangle on the recording in the system's co
 
 **On screen:** the column heads appear on **highlights** and **justifications**; one row per "versus".
 
+### S04b — LegalAnalytics requirements
+> We compare two systems: LegalAnalytics and LegalXplain. The first, LegalAnalytics, was built around three requirements: suggest pertinent themes from the appeal alone, with a confidence level; find similar appeals; and explain each suggestion through the passages that drove it.
+
+**On screen:** cards R1–R3 (LA blue) appear on **suggest**, **find** and **explain**, then the note "Defined from interviews and weekly meetings with legal experts". Source: LegalAnalytics paper (AI and Law 2025), Section 3.5 *System requirements*.
+
 ### S05 — Design goals
-> We designed Legal Explain around four goals: state the legal reason for each passage, keep the explanation in the document, reveal explanations progressively, and give access to legal sources.
+> The second system, LegalXplain, which we introduce here, was designed around four goals: state the legal reason for each passage, keep the explanation in the document, reveal explanations progressively, and give access to legal sources.
 
 **On screen:** D1–D4 cards appear one per clause.
 
@@ -103,7 +110,7 @@ In the demos, a zoom is shown as a rectangle on the recording in the system's co
 > Now, Legal Explain, shown here on another appeal.
 
 ### S10 — LegalXplain demo (recording `lx`, process 0503423, Tema 852)
-> Legal Explain keeps the appeal in its original PDF layout. Given the theme's description and thesis, a language model selects the relevant paragraphs, and tags each one: Fahtoo, for citations of legal sources; Argoomentoo, for reasoning; and Pedjidoo, for requests for relief. Clicking a passage opens a short justification of how it relates to the theme. With Selection, users can mark any other paragraph and ask for an explanation. On demand, Deep Analysis retrieves the three closest passages from Supreme Court decisions, and writes a longer explanation next to its sources. The model never sees the classifier: it explains the theme, not the prediction.
+> Legal Explain keeps the appeal in its original PDF layout. Given the theme's description and thesis, a language model selects the relevant paragraphs, and tags each one: Fahtoo, for citations of legal sources; Argoomentoo, for reasoning; and Pedjidoo, for requests for relief. Clicking a passage opens a short justification of how it relates to the theme. With Selection, users can mark any other paragraph and ask for an explanation. The language model reads it, and a few seconds later, the paragraph comes back tagged and justified, like the others. On demand, Deep Analysis retrieves the three closest passages from Supreme Court decisions, and writes a longer explanation next to its sources. The model never sees the classifier: it explains the theme, not the prediction.
 
 **Clicks and zooms:**
 - **original PDF layout:** PDF view with Tema 852.
@@ -124,10 +131,15 @@ In the demos, a zoom is shown as a rectangle on the recording in the system's co
 
 **On screen:** the reliance chart; the "Case 2 · first system (incorrect theme)" row is highlighted on **fifteen**.
 
-### S13 — Closing
-> The paper derives five design guidelines from these findings. Highlights show how much a passage matters. Justifications show why.
+### S12b — Design guidelines
+> From these findings, the paper derives five design guidelines: keep explanations traceable to the source, make relevance encodings discriminable, show evidence against the recommendation, pair relevance cues with reasons, and label where each explanation comes from.
 
-**On screen:** "how much" in blue and "why" in orange, then the paper reference and the QR code or DOI.
+**On screen:** G1–G5 (Section 6.1 of the paper), one row per guideline, each on its first word (**keep**, **make**, **show**, **pair**, **label**).
+
+### S13 — Closing
+> Highlights show how much a passage matters. Justifications show why.
+
+**On screen:** "how much" in blue and "why" in orange, then the paper title and venue, centered. No QR or DOI while the paper is anonymous.
 
 ---
 

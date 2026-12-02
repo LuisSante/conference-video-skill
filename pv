@@ -1,0 +1,4 @@
+#!/bin/bash
+# pv — launcher of pv.py (conference-video kit). setup.sh links it into ~/.local/bin.
+KIT=$(dirname "$(readlink -f "$0")")
+exec python3 "$KIT/pv.py" "$@"

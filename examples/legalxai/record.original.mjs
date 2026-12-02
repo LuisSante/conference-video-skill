@@ -21,6 +21,7 @@ const LX_CASE = process.env.LX_CASE ?? '0503423-20.2016.4.05.8100';   // LegalXp
 const LA_URL = process.env.LA_URL ?? `http://localhost:5173/processo/${LA_CASE}/analise/`;
 const LX_URL = process.env.LX_URL ?? 'http://localhost:5175/';
 // x1,y1,x2,y2 (CSS px, 1600x900) of the box drawn over an untagged paragraph in S10  (\"O acórdão contraria…\", page 3, after scrolling to the first Fato)
+const LX_PARA = ['O acórdão contraria a Constituição', 'CF/88, art. 102, III'];   // paragraph boxed with Seleção (first and last line)
 const LX_BOX = (process.env.LX_BOX ?? '580,636,1020,830').split(',').map(Number);
 const AUTH = process.env.AUTH ?? `${OUT}/auth.json`;
 const LA_THEME = process.env.LA_THEME ?? '1134';              // Case 1 top theme (Tema 1134)
@@ -108,6 +109,7 @@ const SESSIONS = {
   // Selectors from legal/legalfrontend: pages/(reader)/processo, components/{highlight,explanation-card,reader-header}.
   lx: {
     url: LX_URL,
+    zoomMouseFix: '.cursor-crosshair',   // Seleção box drawer (bounding-box-drawer) uses clientX - rect.left
     // the reader needs the PDF in its store, so open it from the home sample list before the take starts
     prepare: async (p) => { await p.locator(`text=${LX_CASE}`).first().click(); await p.waitForURL(/\/reader\//);
       await p.locator('[data-explanation-index]').first().waitFor({ timeout: 120000 }); },
@@ -116,6 +118,19 @@ const SESSIONS = {
       const TAG = (name, n = 0) => `div.text-xs.font-medium:text-is("${name}") >> nth=${n}`;   // tags on the PDF / cards
       const CARD0 = '[data-explanation-index="0"]';                       // first justification (Argumento, page 3)
       const PEDIDO = '[data-explanation-index="22"]';                     // the only Pedido card
+      // tags on the PDF margin (left of the page), so the one added by Selection can be found by difference
+      let BEFORE = [], NEW = null;
+      const tagBoxes = (p) => p.evaluate(() => { const out = [];          // one round trip: [name, nth among same-name tags, x, y] in window px
+        for (const name of ['Fato', 'Argumento', 'Pedido']) [...document.querySelectorAll('div.text-xs.font-medium')].filter(e => e.textContent.trim() === name)
+          .forEach((e, i) => { const r = e.getBoundingClientRect(); if (r.width && r.x < 1400 && r.y > 0 && r.y < 1800) out.push({ name, i, x: r.x, y: r.y }); });
+        return out; });
+      const newTag = async (p) => { const now = await tagBoxes(p);
+        const t = now.find(a => !BEFORE.some(b => b.name === a.name && Math.abs(b.x - a.x) < 4 && Math.abs(b.y - a.y) < 4));
+        return t && { tag: TAG(t.name, t.i), y: t.y }; };
+      const nearestCard = async (p, y) => { await p.waitForTimeout(400); const k = await p.evaluate((y) => { let best = null;
+        for (const e of document.querySelectorAll('[data-explanation-index]')) { const d = Math.abs(e.getBoundingClientRect().y - y); if (!best || d < best.d) best = { d, k: e.dataset.explanationIndex }; }
+        return best?.k; }, y);
+        return k != null && `[data-explanation-index="${k}"]`; };
       return [
       ['S10', [
         [cue('S10', 'original'), (p, h) => h.moveXY(800, 640, 0.9)],                              // page 1 of the PDF
@@ -130,8 +145,23 @@ const SESSIONS = {
         [cue('S10', 'short'), (p, h) => h.click(`${CARD0} >> text=... ver mais`)],                 // justification text
         [cue('S10', 'short') + 1.0, (p, h) => h.mark('card', CARD0)],
         [cue('S10', 'selection'), (p, h) => h.click('button:has-text("Seleção")')],
-        [cue('S10', 'mark'), (p, h) => h.dragXY(...LX_BOX, 0.9)],                                 // untagged paragraph
-        [cue('S10', 'explanation') - 0.3, (p, h) => h.click('button:has-text("Explicar")')],
+        [cue('S10', 'mark'), async (p, h) => {                                                       // one untagged paragraph, boxed from its own text lines
+          const r = await p.evaluate(([a, z]) => { const sp = [...document.querySelectorAll('.textLayer span')];
+            const i = sp.findIndex(s => s.textContent.startsWith(a)), j = sp.findIndex((s, k) => k >= i && s.textContent.includes(z));
+            if (i < 0 || j < 0) return null; const q = sp.slice(i, j + 1).map(s => s.getBoundingClientRect());
+            return [Math.min(...q.map(b => b.left)), Math.min(...q.map(b => b.top)), Math.max(...q.map(b => b.right)), Math.max(...q.map(b => b.bottom))]; }, LX_PARA);
+          if (!r) { console.error('S10 paragraph not found, using LX_BOX'); return h.dragXY(...LX_BOX, 0.9); }
+          const [l, t, rr, b] = r.map(v => v / 2);                                                  // window px -> 1600x900 layout
+          console.error('S10 paragraph box', [l, t, rr, b].map(Math.round));
+          await h.dragXY(l - 12, t - 7, rr + 12, b + 7, 0.9); }],                                   // padding: 12 px on the sides, 7 above and below
+        [cue('S10', 'explanation') - 0.3, async (p, h) => { BEFORE = await tagBoxes(p); await h.click('button:has-text("Explicar")'); }],
+        [cue('S10', 'reads'), (p, h) => h.moveXY(560, 700, 0.8)],                                     // wait near the selected paragraph
+        [cue('S10', 'later'), async (p, h) => {                                              // the new tag of the selection
+          await p.locator('text=Justificação solicitada com sucesso').first().waitFor({ timeout: 5000 }).catch(() => console.error('S10 justification toast not seen'));
+          NEW = await newTag(p); if (!NEW) return console.error('S10 new tag not found');
+          await h.click(NEW.tag); NEW.card = await nearestCard(p, NEW.y); console.error('S10 new tag', NEW.tag, NEW.card, new Date().toISOString().slice(17, 23)); }],
+        [cue('S10', 'justified'), async (p, h) => { if (NEW?.card) await h.click(`${NEW.card} >> text=... ver mais`); }],
+        [cue('S10', 'justified') + 0.9, async (p, h) => { if (NEW?.card) await h.mark('sel', NEW.card); }],
         [cue('S10', 'deep'), (p, h) => h.click('button:has-text("Leitura")')],
         [cue('S10', 'deep') + 0.9, (p, h) => h.click(`${CARD0} >> button:has-text("Aprofundar a análise")`)],
         [cue('S10', 'three'), (p, h) => h.moveTo(`${CARD0} >> text=Análise`, 0.7)],
@@ -154,6 +184,12 @@ async function run(name) {
   await ctx.addInitScript(`addEventListener('DOMContentLoaded', () => { document.body.style.zoom = '${Z}';
     const st = document.createElement('style'); st.textContent = ${JSON.stringify((S.css ?? '') + ' *:focus,*:focus-visible{outline:none !important}')}; document.head.appendChild(st); });`);
   await ctx.addInitScript(CURSOR); await ctx.addInitScript(TIMECODE); await ctx.addInitScript(HIDE_WIDGETS);
+  // after CURSOR, so the drawn cursor keeps the real mouse position
+  // apps that compute (clientX - rect.left) and then draw inside the zoomed <body> get coordinates 2x too far: undo the zoom for those targets
+  if (S.zoomMouseFix) await ctx.addInitScript(`addEventListener('DOMContentLoaded', () => { for (const t of ['mousedown', 'mousemove', 'mouseup']) addEventListener(t, (e) => {
+    const c = e.target?.closest?.(${JSON.stringify(S.zoomMouseFix)}); if (!c) return; const z = parseFloat(document.body.style.zoom) || 1; const r = c.getBoundingClientRect();
+    const X = r.left + (e.clientX - r.left) / z, Y = r.top + (e.clientY - r.top) / z;
+    Object.defineProperty(e, 'clientX', { get: () => X }); Object.defineProperty(e, 'clientY', { get: () => Y }); }, true); });`);
   const t0 = Date.now();
   const page = await ctx.newPage();
   await page.goto(S.url);

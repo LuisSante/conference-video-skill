@@ -82,6 +82,13 @@ async function run(name, S) {
   await ctx.addInitScript(`addEventListener('DOMContentLoaded', () => { document.body.style.zoom = '${Z}';
     const st = document.createElement('style'); st.textContent = ${JSON.stringify((S.css ?? '') + ' *:focus,*:focus-visible{outline:none !important}')}; document.head.appendChild(st); });`);
   await ctx.addInitScript(CURSOR); await ctx.addInitScript(TIMECODE); if (S.hideWidgets !== false) await ctx.addInitScript(HIDE_WIDGETS);
+  // after CURSOR, so the drawn cursor keeps the real mouse position
+  // apps that compute (clientX - rect.left) and draw inside the zoomed <body> land 2x too far (e.g. a box-selection tool):
+  // for targets inside S.zoomMouseFix (a CSS selector), report mouse coordinates as if the page were not zoomed
+  if (S.zoomMouseFix) await ctx.addInitScript(`addEventListener('DOMContentLoaded', () => { for (const t of ['mousedown', 'mousemove', 'mouseup']) addEventListener(t, (e) => {
+    const c = e.target?.closest?.(${JSON.stringify(S.zoomMouseFix)}); if (!c) return; const z = parseFloat(document.body.style.zoom) || 1; const r = c.getBoundingClientRect();
+    const X = r.left + (e.clientX - r.left) / z, Y = r.top + (e.clientY - r.top) / z;
+    Object.defineProperty(e, 'clientX', { get: () => X }); Object.defineProperty(e, 'clientY', { get: () => Y }); }, true); });`);
   const t0 = Date.now();
   const page = await ctx.newPage();
   await page.goto(S.url);

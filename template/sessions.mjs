@@ -28,6 +28,7 @@ export default ({ cue, env }) => {
     // app1: {
     //   url: env.APP1_URL ?? 'http://localhost:5173/',
     //   css: '',                                // extra CSS for the take (e.g. pin 100vh panels to 900px)
+    //   zoomMouseFix: '.drawer',                // drawing/selection tools whose box lands 2x off under the 2x zoom (selector of the drawing area)
     //   prepare: async (p) => {},               // open the document before the take starts (not recorded in the scene)
     //   settle: 3000,                           // ms to wait after prepare
     //   scenes: () => [

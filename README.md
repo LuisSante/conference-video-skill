@@ -16,6 +16,21 @@ bash ~/conference-video-skill/setup.sh
 - **Actualizar:** `cd ~/conference-video-skill && git pull`. Las mejoras de la skill y de los motores se aplican a los videos nuevos.
 - **Comprobar:** abre Claude Code y escribe `/paper-video`. Si aparece, quedó instalada.
 
+## Subcomandos
+
+En Claude Code: `/paper-video <subcomando>`. En la terminal: `pv <subcomando>`.
+
+| Subcomando | Qué hace |
+|---|---|
+| `install` | Instala o repara las herramientas (`setup.sh`) |
+| `doctor [Videos]` | Revisa herramientas y, si le das la carpeta, también el material, los sistemas (si responden y cómo arrancarlos) y los logins. Marca ✅ ⚠️ ❌ |
+| `new <paper>` | Crea `<paper>/Videos/`, lee el paper (LaTeX, PDF o Word), convierte las figuras a PNG de 300 dpi, deja un resumen en `inputs/paper/summary.md` y rellena `inputs/video.yaml` |
+| `scan [Videos]` | Vuelve a leer el paper después de añadir material |
+| `status [Videos]` | En qué paso va el video (1–7), qué quedó desactualizado y qué sigue |
+| `render [Videos]` | Compila, revisa, renderiza `renders/<nombre>_vN.mp4` y hace la copia comprimida |
+
+`inputs/video.yaml` es el único sitio con la configuración del video: conferencia, anonimato, voz, límites, paper, Figma y sistemas de las demos. Las credenciales nunca van ahí: solo el nombre de sus variables.
+
 ## Uso
 
 1. **Una vez por máquina:** `bash setup.sh`. Instala conda (si falta), el env `hfvideo`, Kokoro, Parakeet, Playwright + Chromium y las skills de HyperFrames, y registra la skill `paper-video` en Claude Code. Se puede volver a correr sin problema.
@@ -35,6 +50,8 @@ Además hace falta el conector de **Figma** activo en Claude.
 | Ruta | Qué es |
 |---|---|
 | `setup.sh` | Instalador de las herramientas |
+| `pv`, `pv.py` | Comando con los subcomandos (`setup.sh` lo enlaza en `~/.local/bin/pv`) |
+| `template/inputs/video.yaml` | Configuración del video, una por paper |
 | `new_video.sh` | Crea `<paper>/Videos/` desde `template/`. `node_modules` es un enlace a las herramientas compartidas (`~/.cache/paper-video/tools`), así que no copia nada pesado al paper |
 | `skill/SKILL.md` | El flujo completo que sigue Claude. Está enlazado en `~/.claude/skills/paper-video`, así que lo que edites aquí se aplica directamente |
 | `template/` | Lo que se copia a cada paper |

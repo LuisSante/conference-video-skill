@@ -1,0 +1,37 @@
+# Video of the paper — fill once. `pv new` prefills what it can find in the paper; anything left as <…> is asked by Claude.
+# Credentials never go here: only the NAME of the environment variables (login_env: LA -> LA_USER / LA_PASS).
+
+venue: "<EuroVis 2027 · Full paper>"     # shown as the kicker on the title card
+anonymous: <true | false>               # true: no authors, affiliation, logos or repo links, and no text saying it is anonymous
+authors: ""                             # only when anonymous: false  (e.g. "Ana Pérez · Luis Taipe — FGV")
+language: en                            # language of voice and subtitles
+voice: am_michael                       # am_michael · bm_george · am_adam · bf_emma · af_heart  (bash scripts/voice_samples.sh S02)
+speed: 1.1
+max_length: "4:00"                      # venue limit (mm:ss)
+max_size_mb: null                       # venue size limit, or null
+output_name: "<short-name>"             # renders/<output_name>_vN.mp4
+
+paper:
+  source: "<path to main.tex / paper.pdf / paper.docx, relative to Videos/>"
+  pdf: "<compiled PDF, for figures at 300 dpi>"
+  title: "<exact title>"
+
+figma:
+  file: "<https://www.figma.com/design/…>"   # optional; without Figma, scenes are built in HTML with the same style
+  page: "Video"
+
+# One entry per system shown in a demo. Leave the list empty if the video has no demos.
+systems:
+  # - key: la                            # session name in sessions.mjs (lowercase, no spaces)
+  #   name: LegalAnalytics
+  #   url: http://localhost:5173/processo/<case>/analise/
+  #   start: "cd ~/code/legalanalytics && npm run dev"   # how to start it (Claude runs it only if you say so)
+  #   login_url: http://localhost:5173/acesso/
+  #   login_env: LA                      # credentials in LA_USER / LA_PASS, given in the chat, never written
+  #   case: "<document / case to open>"
+  #   show: "theme ranking, LIME shading, zoom on paragraphs with similar blue"
+
+# Paper figures to use (paths relative to Videos/, filled by `pv scan` from the LaTeX / PDF)
+figures: []
+
+notes: ""                               # anything else: terminology, what must not appear, deadlines
