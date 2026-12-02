@@ -1,0 +1,10 @@
+{
+  "name": "paper-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hyperframes": "0.10.4",
+    "playwright": "1.49.1"
+  }
+}

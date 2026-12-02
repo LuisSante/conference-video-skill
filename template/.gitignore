@@ -1,0 +1,14 @@
+# keep the Overleaf / git copy light: tools, takes and renders stay local
+node_modules/
+package-lock.json
+clips/raw/
+clips/*.mp4
+clips/*.tc.json
+clips/auth.json
+clips/probe.png
+compose/assets/video/*.mp4
+compose/.hyperframes/
+renders/
+voice_samples/
+**/__pycache__/
+env.local.sh
