@@ -6,7 +6,7 @@ A Claude Code skill and toolkit that turns a research paper into a conference pr
 
 **How it works:**
 
-1. Reads the paper (LaTeX, PDF or Word) and extracts its text, sections and figures.
+1. Reads the paper (LaTeX, PDF, Word, or an HTML page such as a challenge answer sheet) and extracts its text, sections and figures.
 2. Asks once for what the paper doesn't say: venue, anonymity, length, voice, systems to demo.
 3. Proposes a script that follows the paper's structure and waits for your approval.
 4. Builds the storyboard as HTML pages (or in Figma, if you prefer), generates the voice locally (Kokoro), records the systems (Playwright), composes the video (HyperFrames), and renders it.
@@ -16,7 +16,7 @@ A Claude Code skill and toolkit that turns a research paper into a conference pr
 
 Videos for **visualization, HCI and related conferences**, where a paper usually comes with a video figure, a teaser or a recorded talk:
 
-- **Visualization:** IEEE VIS (VAST, InfoVis, SciVis), EuroVis, PacificVis, EuroVA, VINCI
+- **Visualization:** IEEE VIS (full and short papers), EuroVis, PacificVis, EuroVA, VINCI
 - **Human-computer interaction:** ACM CHI, UIST, CSCW, IUI, DIS, MobileHCI, VL/HCC, UbiComp / IMWUT, TEI
 - **Graphics, VR and AR:** SIGGRAPH, SIGGRAPH Asia, Eurographics, IEEE VR, ISMAR
 - **Journals that accept video supplements:** IEEE TVCG, Computer Graphics Forum, ACM TOCHI
@@ -85,7 +85,7 @@ or use a subcommand directly: `/paper-video <subcommand>` in Claude Code, or `pv
 | `template/compose/scenes.py` | **Per paper:** scene order, reveals synced to the voice, and camera zooms |
 | `template/timing.json` | Lead, tail and extra pauses per scene, shared by recording and composition |
 | `template/SCRIPT.md` | Script template: scenes, spoken text, style and pronunciation table |
-| `template/scripts/*` | Helpers: `tts_chunked.sh`, `voice_samples.sh`, `login.mjs`, `probe/labels/textprobe/shot.mjs`, `contact_sheet.sh`, `draw_builds.py`, `tile.py`, `compress.sh`, `speedup.py`, `make_gifs.sh`, `timecode.py`, `retime.py` |
+| `template/scripts/*` | Helpers: `tts_chunked.sh`, `voice_samples.sh`, `login.mjs`, `probe/labels/textprobe/shot/boxes.mjs`, `contact_sheet.sh`, `draw_builds.py`, `tile.py`, `compress.sh`, `speedup.py`, `make_gifs.sh`, `timecode.py`, `retime.py` |
 
 ## Layout of `<paper>/Videos/`
 

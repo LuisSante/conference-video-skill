@@ -1,0 +1,29 @@
+/* Style guide of the video (Poppins bundled in fonts/, OFL): every scene page is 1920x1080, screenshotted to assets/img/scenes/sNN.png */
+@font-face { font-family: Poppins; font-weight: 400; src: url(fonts/Poppins-Regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 400; font-style: italic; src: url(fonts/Poppins-Italic.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(fonts/Poppins-Medium.ttf); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(fonts/Poppins-SemiBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(fonts/Poppins-Bold.ttf); }
+
+:root {
+  --navy: #0e1530; --white: #ffffff; --ink: #1a1a1a; --body: #4a4a4a; --note: #8a8a8a; --line: #e4e6ee;
+  --accent: #7a3df0; --accent-on-navy: #b69cff;
+  /* per-paper colours, e.g. one per system: --sys1: #2b6fd6; --sys2: #e0322c; */
+  --margin: 120px; --band: 130px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: Poppins, sans-serif; color: var(--body); background: var(--white); position: relative; }
+body.navy { background: var(--navy); color: #c9d1ff; }
+
+.header { position: absolute; left: var(--margin); top: 96px; right: var(--margin); }
+.kicker { font-weight: 600; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.navy .kicker { color: var(--accent-on-navy); }
+.title { font-weight: 700; font-size: 52px; color: var(--ink); line-height: 1.15; margin-top: 8px; }
+.navy .title { color: #fff; }
+.note { font-style: italic; font-size: 22px; color: var(--note); }
+
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px;
+        background: #f3f4f8; border: 1px solid var(--line); font-weight: 500; font-size: 24px; color: var(--ink); }
+.chip .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 24px rgba(14,21,48,.06); }

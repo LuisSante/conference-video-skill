@@ -21,7 +21,7 @@ The first word of the skill's arguments selects a subcommand. Each one is a thin
 |---|---|
 | `/paper-video install` | `pv install` (= setup.sh). Then `pv doctor`; for every ❌, fix it or tell the user what they must do (e.g. add `~/.local/bin` to PATH) |
 | `/paper-video doctor [Videos]` | `pv doctor [Videos]`. If the user works with Figma, also check the connector with its `whoami` tool. Report ❌ first, each with its fix |
-| `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, PDF or Word: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`, summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
+| `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, PDF, Word or HTML via `paper.source`: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`, summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
 | `/paper-video status [Videos]` | `pv status`: stage 1–7, stale parts (voice newer than a recording, composition older than its inputs) and the next step. Continue from there if the user agrees |
 | `/paper-video render [Videos]` | Snapshot review first (step 5), then `pv render`: build, check (stops on errors), `renders/<output_name>_vN.mp4` and the compressed copy (`max_size_mb` respected) |
 | no subcommand, or a request like "make a video of my paper…" | the full flow below, starting with `pv doctor` and `pv new` (or `pv status` if `Videos/` exists) |
@@ -84,9 +84,10 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
 Every scene that is not a recording is a 1920×1080 image in `compose/assets/img/scenes/sNN.png`. Build them in HTML unless the user asked for Figma; the rules below apply to both.
 
 **HTML (default).** Write one page per scene in `compose/scenes_html/sNN.html`, all sharing `compose/scenes_html/style.css`:
-- the style guide as CSS variables (palette, Poppins type scale, 120 px margins, subtitle band) and two reusable classes, a scene header (kicker + title) and a chip;
+- the template's `style.css` already holds the style guide (CSS variables, Poppins bundled in `fonts/`, 120 px margins, subtitle band) and the scene header, chip and card classes; add the paper's colours;
 - paper figures as `<img>` of the 300 dpi PNGs in `compose/assets/img/figures/`;
-- screenshot each page at 1920×1080: `SHOT_SIZE=1920x1080 node scripts/shot.mjs "file://$PWD/compose/scenes_html/sNN.html" compose/assets/img/scenes/sNN.png 1500`.
+- give every element that appears progressively an `id`, and measure the boxes for `builds` with `node scripts/boxes.mjs "$PWD/compose/scenes_html/sNN.html" id1 id2 …`;
+- screenshot each page at 1920×1080: `SHOT_SIZE=1920x1080 node scripts/shot.mjs "file://$PWD/compose/scenes_html/sNN.html" compose/assets/img/scenes/sNN.png 1500`, and check that no box overflows its card.
 
 **Figma (optional).** On the agreed page, create `Video – 00 Style guide` and the two components (scene header with kicker + title as text properties, and a chip), then one frame per scene named `Video – NN Name`, in one row.
 
@@ -129,6 +130,9 @@ Every scene that is not a recording is a 1920×1080 image in `compose/assets/img
    - Documents: prefer preloaded documents and cached results.
    - Selections: box exactly one paragraph (or the unit the user names), computed at take time from its text (first and last line in the PDF text layer) plus a small padding, never a fixed rectangle that may catch neighbours.
    - Drawing or box-selection tools: the take renders at 2× with CSS zoom, so tools that compute `clientX - rect.left` draw the box 2× too far (often off screen: "nothing happens"). Set `zoomMouseFix: '<selector of the drawing area>'` in the session.
+   - Full-height apps (`100vh`, `h-screen`): under the 2× zoom they grow to twice the window and the lower panels fall off screen. Pin them in the session's `css` (e.g. `.h-screen{height:900px !important}`), and probe geometry with the same zoom and CSS as the take.
+   - Hover popups (tooltips, heatmaps on hover) open wherever the cursor rests: park the cursor on labels or margins, or hide the popup in the session's `css`, unless the popup is what you want to show.
+   - Modifier clicks (Ctrl-click to pick nodes): `await p.keyboard.down('Control'); await h.click(sel); await p.keyboard.up('Control');`.
    - Slow server actions (an LLM call): measure their latency in a probe first. The voice must leave that time (describe what is appearing), and the action should wait for the app's own signal (a toast, a new element) rather than a fixed delay.
 4. **Record.** Run `node scripts/record.mjs <session>`, then `bash scripts/contact_sheet.sh clips/<s>.mp4 <png> <start> 3`. Look at the contact sheet: every action visible, nothing blocked, no tooltips or stray widgets.
 

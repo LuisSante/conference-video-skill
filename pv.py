@@ -252,10 +252,14 @@ def scan_pdf(pdf: Path, work: Path):
 
 
 def scan_docx(doc: Path, work: Path):
-    out = {'format': 'docx', 'source': str(doc)}
+    """Word or HTML (e.g. a challenge answer sheet saved from Word) through pandoc; images are copied to media/"""
+    html = doc.suffix.lower() in ('.htm', '.html')
+    out = {'format': 'html' if html else 'docx', 'source': str(doc)}
     if which('pandoc'):
         md = work / 'paper.md.txt'
-        run(['pandoc', str(doc), '-t', 'gfm', '-o', str(md), f'--extract-media={work / "media"}'])
+        shutil.rmtree(work / 'media', ignore_errors=True)
+        run(['pandoc', str(doc), '-f', 'html' if html else 'docx', '-t', 'gfm-raw_html', '-o', str(md),
+             f'--resource-path={doc.parent}', f'--extract-media={work / "media"}'])
         if md.exists():
             t = md.read_text(errors='ignore'); out['text'] = t
             out['title'] = next((l.lstrip('# ').strip() for l in t.splitlines() if l.strip()), '')
@@ -275,7 +279,7 @@ def to_png(src: Path, dst: Path):
 
 
 def scan(videos: Path, quiet=False):
-    """read the paper (LaTeX, PDF or Word): inputs/paper/{summary.md, text.txt, figures.json}, figures as PNG in
+    """read the paper (LaTeX, PDF, Word or HTML): inputs/paper/{summary.md, text.txt, figures.json}, figures as PNG in
     compose/assets/img/figures/, and the paper fields of inputs/video.yaml when they are still placeholders"""
     cfg = load_cfg(videos)
     work = videos / 'inputs/paper'; work.mkdir(parents=True, exist_ok=True)
@@ -285,7 +289,7 @@ def scan(videos: Path, quiet=False):
     if not src:
         src = tex[0] if tex else (docx[0] if docx else (pdfs[0] if pdfs else None))
     if not src or not src.exists():
-        print('❌ no paper found next to Videos/ (main .tex, .pdf or .docx): put it in the paper folder or set paper.source')
+        print('❌ no paper found next to Videos/ (main .tex, .pdf or .docx): put it in the paper folder or set paper.source (also .htm/.html)')
         return None
     if src.suffix == '.tex':
         info = scan_latex(src)

@@ -12,7 +12,7 @@ max_size_mb: null                       # venue size limit, or null
 output_name: "<short-name>"             # renders/<output_name>_vN.mp4
 
 paper:
-  source: "<path to main.tex / paper.pdf / paper.docx, relative to Videos/>"
+  source: "<path to main.tex / paper.pdf / paper.docx / page.htm, relative to Videos/>"
   pdf: "<compiled PDF, for figures at 300 dpi>"
   title: "<exact title>"
 
