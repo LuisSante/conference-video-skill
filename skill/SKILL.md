@@ -21,7 +21,7 @@ The first word of the skill's arguments selects a subcommand. Each one is a thin
 |---|---|
 | `/paper-video install` | `pv install` (= setup.sh). Then `pv doctor`; for every ❌, fix it or tell the user what they must do (e.g. add `~/.local/bin` to PATH) |
 | `/paper-video doctor [Videos]` | `pv doctor [Videos]`. If the user works with Figma, also check the connector with its `whoami` tool. Report ❌ first, each with its fix |
-| `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, PDF, Word or HTML via `paper.source`: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`, summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
+| `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, Word or HTML via `paper.source`: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`; PDF: text only, plus the list of figures found by their captions; summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
 | `/paper-video status [Videos]` | `pv status`: stage 1–7, stale parts (voice newer than a recording, composition older than its inputs) and the next step. Continue from there if the user agrees |
 | `/paper-video render [Videos]` | Snapshot review first (step 5), then `pv render`: build, check (stops on errors), `renders/<output_name>_vN.mp4` and the compressed copy (`max_size_mb` respected) |
 | no subcommand, or a request like "make a video of my paper…" | the full flow below, starting with `pv doctor` and `pv new` (or `pv status` if `Videos/` exists) |
@@ -56,7 +56,8 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
    - the systems to show: URL, how to start them, which document or case, what must be visible;
    - credentials, if needed;
    - whether they want the scenes in Figma (file and page) instead of HTML;
-   - any material that is missing (figure sources, data).
+   - the figure files, when the paper is a PDF (only its text is read): list the figures from the summary with their captions and ask for one file per figure (PDF, PNG or JPG, named with its number: `fig3.pdf`) in `Videos/inputs/figures/`, then run `pv scan`;
+   - any other material that is missing (data, figure sources).
 
    Write every answer into `inputs/video.yaml`, then run `pv doctor <Videos>` until only expected ⚠️ remain.
 

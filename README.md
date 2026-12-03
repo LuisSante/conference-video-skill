@@ -6,7 +6,7 @@ A Claude Code skill and toolkit that turns a research paper into a conference pr
 
 **How it works:**
 
-1. Reads the paper (LaTeX, PDF, Word, or an HTML page such as a challenge answer sheet) and extracts its text, sections and figures.
+1. Reads the paper (LaTeX, Word, or an HTML page such as a challenge answer sheet) and extracts its text, sections and figures. From a PDF it reads only the text and asks you for the figure files, one per figure, in `inputs/figures/`.
 2. Asks once for what the paper doesn't say: venue, anonymity, length, voice, systems to demo.
 3. Proposes a script that follows the paper's structure and waits for your approval.
 4. Builds the storyboard as HTML pages (or in Figma, if you prefer), generates the voice locally (Kokoro), records the systems (Playwright), composes the video (HyperFrames), and renders it.
@@ -92,7 +92,7 @@ or use a subcommand directly: `/paper-video <subcommand>` in Claude Code, or `pv
 ```
 Videos/
   env.sh  timing.json  sessions.mjs  SCRIPT.md  .gitignore
-  inputs/   video.yaml  paper/ (summary, text, figure list)
+  inputs/   video.yaml  paper/ (summary, text, figure list)  figures/ (figure files you provide)
   scripts/  engines and helpers
   clips/    recorded takes (+ auth.json, ignored)
   compose/  build.py  scenes.py  index.html  compositions/

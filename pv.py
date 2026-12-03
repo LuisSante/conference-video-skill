@@ -227,28 +227,32 @@ def pdf_title(pdf: Path):
 
 
 def scan_pdf(pdf: Path, work: Path):
-    """PDF only: text, page renders (to look at and crop vector figures from) and the large raster images"""
-    out = {'format': 'pdf', 'source': str(pdf), 'title': pdf_title(pdf),
-           'note': 'PDF source: vector figures are not extracted; crop them from the pages at 300 dpi '
-                   '(pdftoppm -r 300 -f N -l N -x X -y Y -W w -H h) or ask for the figure files.'}
+    """PDF only: the text, and the list of figures found by their captions. The figure files are asked from the
+    user (inputs/figures/): crops of a PDF lose quality and often cut subfigures"""
+    out = {'format': 'pdf', 'source': str(pdf), 'title': pdf_title(pdf), 'figures': [],
+           'note': 'PDF source: only the text is read. Put one file per figure (PDF, PNG or JPG, named with its '
+                   'number: fig3.pdf, figure_3.png) in inputs/figures/ and run pv scan.'}
     if which('pdftotext'):
-        run(['pdftotext', '-layout', str(pdf), str(work / 'paper.txt')])
+        run(['pdftotext', str(pdf), str(work / 'paper.txt')])               # reading order, column by column
         if (work / 'paper.txt').exists(): out['text'] = (work / 'paper.txt').read_text(errors='ignore')
-    if which('pdftoppm'):
-        pages = work / 'pages'; shutil.rmtree(pages, ignore_errors=True); pages.mkdir()
-        run(['pdftoppm', '-r', '110', '-png', str(pdf), str(pages / 'page')])
-        out['pages'] = len(list(pages.glob('*.png')))
-    out['figures'] = []
-    if which('pdfimages'):
-        imgs = work / 'images'; shutil.rmtree(imgs, ignore_errors=True); imgs.mkdir()
-        run(['pdfimages', '-png', str(pdf), str(imgs / 'img')])
-        try:
-            from PIL import Image
-            big = [p for p in sorted(imgs.glob('*.png')) if (lambda s: s[0] >= 500 and s[1] >= 300)(Image.open(p).size)]
-        except ImportError:
-            big = [p for p in sorted(imgs.glob('*.png')) if p.stat().st_size > 150000]
-        out['figures'] = [{'file': str(p), 'exists': True, 'label': '', 'caption': '(raster image from the PDF)'} for p in big[:30]]
+    seen = {}
+    for m in re.finditer(r'(?m)^\s*(?:Figure|Fig\.)\s*(\d+)\s*[:.|]\s*(.+)$', out.get('text', '')):
+        seen.setdefault(int(m.group(1)), m.group(2).strip())
+    out['figures'] = [{'file': f'Figure {n}', 'exists': False, 'num': n, 'label': f'fig{n}', 'caption': cap}
+                      for n, cap in sorted(seen.items())]
     return out
+
+
+def add_user_figures(videos: Path, info: dict):
+    """figure files the user put in inputs/figures/: matched to the paper's figures by the number in the file name"""
+    d = videos / 'inputs/figures'
+    files = sorted(p for p in d.glob('*') if p.suffix.lower() in ('.pdf', '.png', '.jpg', '.jpeg')) if d.is_dir() else []
+    figs = info.setdefault('figures', [])
+    for p in files:
+        m = re.search(r'(\d+)', p.stem); n = int(m.group(1)) if m else None
+        f = next((f for f in figs if n is not None and f.get('num') == n), None)
+        if f: f.update(file=str(p), exists=True)
+        else: figs.append({'file': str(p), 'exists': True, 'num': n, 'label': p.stem, 'caption': '(file from inputs/figures/)'})
 
 
 def scan_docx(doc: Path, work: Path):
@@ -299,6 +303,7 @@ def scan(videos: Path, quiet=False):
         info = scan_pdf(src, work); info['pdf'] = str(src)
     else:
         info = scan_docx(src, work)
+    add_user_figures(videos, info)
     figdir = videos / 'compose/assets/img/figures'; figdir.mkdir(parents=True, exist_ok=True)
     for old in figdir.glob('fig[0-9][0-9]_*'):          # regenerated on every scan (files you add with other names stay)
         old.unlink()
@@ -311,7 +316,7 @@ def scan(videos: Path, quiet=False):
     json.dump({k: v for k, v in info.items() if k != 'text'}, open(work / 'figures.json', 'w'), indent=1, ensure_ascii=False)
     lines = [f"# Paper summary (pv scan, {time.strftime('%Y-%m-%d %H:%M')})", '',
              f"- **Source:** `{os.path.relpath(src, videos)}` ({info['format']})",
-             f"- **PDF:** `{os.path.relpath(info['pdf'], videos)}`" if info.get('pdf') else '- **PDF:** not found (compile the paper for figures at 300 dpi)',
+             f"- **PDF:** `{os.path.relpath(info['pdf'], videos)}`" if info.get('pdf') else '- **PDF:** not found',
              f"- **Title:** {info.get('title', '?')}", f"- **Tables:** {info.get('tables', '?')}", '']
     if info.get('note'): lines += [f"> {info['note']}", '']
     if info.get('pages'): lines += [f"- **Pages rendered:** `inputs/paper/pages/` ({info['pages']})", '']
@@ -369,7 +374,7 @@ def doctor_project(videos: Path):
     p = c.get('paper') or {}
     for k in ('source', 'pdf', 'title'):
         v = p.get(k)
-        if placeholder(v) and k == 'pdf': r.warn('paper.pdf', 'optional: a compiled/exported PDF gives figures at 300 dpi')
+        if placeholder(v) and k == 'pdf': r.warn('paper.pdf', 'optional: the compiled PDF of a LaTeX paper')
         elif placeholder(v): r.bad(f'paper.{k}', 'missing → pv scan, or fill it')
         elif k != 'title' and not (videos / v).exists(): r.bad(f'paper.{k}', f'{v} not found')
         else: r.ok(f'paper.{k}', str(v))
@@ -378,6 +383,10 @@ def doctor_project(videos: Path):
     figs = c.get('figures') or []
     miss = [f for f in figs if not (videos / f).exists()]
     (r.ok if figs and not miss else r.warn)('figures', f'{len(figs) - len(miss)}/{len(figs)} present' + (f'; missing {miss[:3]}' if miss else ''))
+    fj = videos / 'inputs/paper/figures.json'
+    asked = [f for f in (json.load(open(fj)).get('figures', []) if fj.exists() else []) if not f.get('exists')]
+    if asked:
+        r.bad('figure files', f"{len(asked)} missing: {', '.join(f['file'] for f in asked[:8])} → put them in inputs/figures/ (fig3.pdf …), then pv scan")
     fg = (c.get('figma') or {}).get('file')
     (r.ok if fg and not placeholder(fg) else r.warn)('Figma file', fg if fg and not placeholder(fg) else 'none: scenes will be built in HTML, or give a file URL')
     systems = c.get('systems') or []
