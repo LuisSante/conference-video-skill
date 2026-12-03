@@ -1,7 +1,7 @@
-"""Scenes of THIS paper's video (the engine is build.py; worked example: $KIT/examples/.../scenes.py).
+"""Scenes of THIS paper's video (the engine is build.py).
 
 SCENES  order of the film: (scene id, kind, source, options)
-          kind 'img': source = PNG name in assets/img/scenes/ (Figma frame "Video – NN …" exported at 1920x1080)
+          kind 'img': source = PNG name in assets/img/scenes/ (HTML scene screenshot or Figma frame, 1920x1080)
           kind 'rec': source = session name in clips/ (record.mjs); the scene id must be one of that session's scenes
           options: bg (background colour of the frame, used by 'cover'), push (slow push-in, default 1.035;
                    1.0 for paper figures), zoom_dur (camera move seconds on recordings, default 0.9)

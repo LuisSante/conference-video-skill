@@ -7,7 +7,7 @@
 - **Voice:** Kokoro `<am_michael>` at <1.1>×. No background music.
 - **Voice text:** each scene's spoken text lives in `compose/assets/voice/Sxx.txt` (words spelled for the TTS, see *Pronunciation*);
   `Sxx.cap.txt` has the same text with the correct spelling, for the subtitles. This file is the source for both.
-- **Storyboard:** Figma `<file URL>`, page `<Video>`, frames `Video – 00 Style guide`, `Video – 01 …`, … (one row).
+- **Storyboard:** HTML pages `compose/scenes_html/s00.html` (style guide), `s01.html`, … (or a Figma file `<file URL>`, page `<Video>`, frames `Video – 01 …`).
 - **Terminology:** always the paper's wording: <key terms>.
 
 ## Cases shown in the demos
@@ -33,7 +33,7 @@ If a demo does not show the paper's own case, the voice never says it does.
 
 ## Scenes
 
-| # | Section | Visual (Figma frame / recording) | Rec. |
+| # | Section | Visual (scene / recording) | Rec. |
 |---|---------|----------------------------------|------|
 | S01 | Title | 01 Title | – |
 | S02 | Motivation | 02 … | – |

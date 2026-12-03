@@ -7,7 +7,7 @@ scenes.py (scene list, reveals on static scenes, camera zooms on recordings, col
 
 Inputs
   assets/voice/Sxx.{wav,words.json,cap.txt}   voice, word timings (Parakeet), subtitle text (correct spelling)
-  assets/img/scenes/<img>.png                 static scenes exported from Figma at 1920x1080 ("Video – NN …" frames)
+  assets/img/scenes/<img>.png                 static scenes at 1920x1080 (HTML screenshots, or Figma frames "Video – NN …")
   ../clips/<session>.{mp4,json}               screen recordings + manifest (scene starts, zoom marks) from record.mjs
   ../timing.json                              LEAD / TAIL / EXTRA, shared with record.mjs
 
@@ -65,7 +65,7 @@ def _opts(spec):
 
 
 def img_scene(cfg, sid, img, d, o, first):
-    """a Figma PNG with a slow push-in; builds from cfg.builds(sid, c):
+    """a scene PNG with a slow push-in; builds from cfg.builds(sid, c):
          (t, 'cover', [x, y, w, h])          a patch of the background colour that fades away at t (reveals what is under it)
          (t, 'hl', [x, y, w, h], '#color')   an outline that draws on at t (boxes in frame px, 1920x1080)"""
     bg = o.get('bg', getattr(cfg, 'BG_DEFAULT', '#ffffff'))

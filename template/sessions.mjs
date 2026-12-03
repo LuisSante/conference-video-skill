@@ -1,5 +1,4 @@
-// What the demos of THIS paper record (the engine is scripts/record.mjs; full worked example:
-// $KIT/examples/.../sessions.mjs).
+// What the demos of THIS paper record (the engine is scripts/record.mjs).
 //
 // apps      how to log into each system (used by scripts/login.mjs; credentials come from <KEY>_USER / <KEY>_PASS)
 // sessions  one continuous take per system: the page to open, an optional `prepare` before the take starts, and per

@@ -59,6 +59,6 @@ mkdir -p "$HOME/.local/bin"; ln -sfn "$TPL/pv" "$HOME/.local/bin/pv"
 case ":$PATH:" in *":$HOME/.local/bin:"*) echo "pv -> $TPL/pv" ;; *) echo "pv linked in ~/.local/bin (add it to PATH: export PATH=\"\$HOME/.local/bin:\$PATH\")" ;; esac
 
 say "done"
-echo "Also needed in Claude: the Figma connector (claude.ai → Settings → Connectors → Figma) for the storyboard and figures."
+echo "Optional: the Figma connector in Claude (claude.ai → Settings → Connectors → Figma), only if you design the scenes in Figma instead of HTML."
 echo "Check:      pv doctor"
 echo "New video:  pv new <paper folder>      or in Claude Code: /paper-video new <paper folder>"

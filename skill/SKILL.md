@@ -1,6 +1,6 @@
 ---
 name: paper-video
-description: Produce the conference presentation video of a research paper end to end, with the same flow and quality every time - storyboard and paper figures in Figma, script, Kokoro voice, Playwright recordings of the real systems with zooms, HyperFrames composition with subtitles, render and compression. Use when the user asks for a video of a paper ("haz el video del paper", "video para la conferencia", "conference video", "paper presentation video"), or to resume or edit a video made with this kit (a Videos/ folder with sessions.mjs and compose/scenes.py).
+description: Produce the conference presentation video of a research paper end to end, with the same flow and quality every time - script, scenes built in HTML (or Figma), paper figures, Kokoro voice, Playwright recordings of the real systems with zooms, HyperFrames composition with subtitles, render and compression. Use when the user asks for a video of a paper ("make a video of my paper", "conference video", "paper presentation video", "video for the talk"), or to resume or edit a video made with this kit (a Videos/ folder with sessions.mjs and compose/scenes.py).
 ---
 
 # Paper video
@@ -9,22 +9,22 @@ Kit (from here on `$KIT`): the folder that contains this skill's `skill/` folder
 `KIT=$(dirname "$(readlink -f ~/.claude/skills/paper-video)")` (setup.sh creates that link). If the link is missing, the kit is not installed: ask the user where they cloned it and run `bash <clone>/setup.sh`.
 - `$KIT/setup.sh` installs the tools once per machine.
 - `$KIT/new_video.sh <paper>` creates `<paper>/Videos/` from `$KIT/template/`.
-- `$KIT/examples/` holds a complete reference project: `SCRIPT.md`, `sessions.mjs`, `scenes.py`, `timing.json`. Its result is the quality bar. Read it before writing the files of a new paper.
+- The per-paper files in `$KIT/template/` (`SCRIPT.md`, `sessions.mjs`, `compose/scenes.py`, `timing.json`) document their own format in their header comments. Read them before writing the files of a new paper.
 
-Talk to the user in Spanish. The video's language is whatever they ask for (English by default).
+The video's language is English by default, or whatever the user asks for.
 
 ## Subcommands
 
-The first word of the skill's arguments selects a subcommand. Each one is a thin layer over `pv` (`$KIT/pv`, also on PATH as `pv`); run it and explain the result in Spanish.
+The first word of the skill's arguments selects a subcommand. Each one is a thin layer over `pv` (`$KIT/pv`, also on PATH as `pv`); run it and explain the result.
 
 | Invocation | Do |
 |---|---|
-| `/paper-video install` | `pv install` (= setup.sh). Then `pv doctor`; for every ❌, fix it or tell the user what they must do (e.g. connect Figma, add `~/.local/bin` to PATH) |
-| `/paper-video doctor [Videos]` | `pv doctor [Videos]`. Also check the Figma connector with its `whoami` tool. Report ❌ first, each with its fix |
+| `/paper-video install` | `pv install` (= setup.sh). Then `pv doctor`; for every ❌, fix it or tell the user what they must do (e.g. add `~/.local/bin` to PATH) |
+| `/paper-video doctor [Videos]` | `pv doctor [Videos]`. If the user works with Figma, also check the connector with its `whoami` tool. Report ❌ first, each with its fix |
 | `/paper-video new <paper folder>` | `pv new <paper>`: creates `Videos/`, scans the paper (LaTeX, PDF or Word: text, sections, figures → PNG at 300 dpi in `compose/assets/img/figures/`, summary in `inputs/paper/summary.md`) and prefills `inputs/video.yaml`. Then read the summary and the paper, and ask in ONE message for what `doctor` marks ❌/⚠️ and is not in the paper. Write the answers into `video.yaml` (never credentials) |
 | `/paper-video status [Videos]` | `pv status`: stage 1–7, stale parts (voice newer than a recording, composition older than its inputs) and the next step. Continue from there if the user agrees |
 | `/paper-video render [Videos]` | Snapshot review first (step 5), then `pv render`: build, check (stops on errors), `renders/<output_name>_vN.mp4` and the compressed copy (`max_size_mb` respected) |
-| no subcommand, or a request like "haz el video del paper…" | the full flow below, starting with `pv doctor` and `pv new` (or `pv status` if `Videos/` exists) |
+| no subcommand, or a request like "make a video of my paper…" | the full flow below, starting with `pv doctor` and `pv new` (or `pv status` if `Videos/` exists) |
 
 `inputs/video.yaml` is the single place for the video's settings: venue, anonymity, authors, language, voice, speed, length and size limits, output name, paper source/PDF/title, Figma file, systems (key, name, url, start command, login URL, `login_env` = name of the credential variables, case, what to show), figures, notes. Read it at the start of every session and keep it up to date.
 
@@ -37,14 +37,15 @@ The first word of the skill's arguments selects a subcommand. Each one is a thin
 | Kokoro-82M | Local voice (`am_michael` by default; samples via `scripts/voice_samples.sh`) |
 | Parakeet | Word timings: subtitles and recording cues |
 | Playwright + Chromium | Record the real interfaces, clicks timed to the voice (`scripts/record.mjs` + `sessions.mjs`) |
-| Figma connector | Style guide, storyboard frames, paper figures replicated identically; export with `get_screenshot` `maxDimension: 1920` + `curl` |
+| HTML + Playwright | Scene frames (default): one 1920×1080 HTML page per scene, screenshotted to PNG |
+| Figma connector (optional) | Scene frames when the user has a Figma file; export with `get_screenshot` `maxDimension: 1920` + `curl` |
 | ffmpeg, Pillow | Re-timing, contact sheets, compression, GIFs |
 
 The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules` is a link to them.
 
 ## 0. Setup and inputs
 
-1. **Tools.** Run `pv doctor`. If anything is ❌, run `pv install` (safe to re-run). Check the Figma connector with its `whoami` tool; if it is not connected, ask the user to connect it.
+1. **Tools.** Run `pv doctor`. If anything is ❌, run `pv install` (safe to re-run). Scenes are built in HTML by default. Only if the user wants Figma, check the connector with its `whoami` tool.
 2. **Folder.** Run `pv new <paper folder>`. If `Videos/` already exists, run `pv status` and resume from the stage it reports.
 3. **Read the paper.** Start from `inputs/paper/summary.md` and `inputs/paper/text.txt`, then read the sources themselves (abstract, intro, design goals, method, study, results, figures, tables) before asking anything. The figures are already PNG in `compose/assets/img/figures/`.
 4. **Ask once, in one message, only what you cannot get from the paper:**
@@ -54,7 +55,7 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
    - the voice (offer samples);
    - the systems to show: URL, how to start them, which document or case, what must be visible;
    - credentials, if needed;
-   - the Figma file and page;
+   - whether they want the scenes in Figma (file and page) instead of HTML;
    - any material that is missing (figure sources, data).
 
    Write every answer into `inputs/video.yaml`, then run `pv doctor <Videos>` until only expected ⚠️ remain.
@@ -78,12 +79,20 @@ The shared Node tools live in `~/.cache/paper-video/tools`; `Videos/node_modules
   - Check every number against the paper.
   - If a demo shows a different case than the paper, the voice must not say it is the same one.
 
-## 2. Storyboard in Figma
+## 2. Scenes (HTML by default, or Figma)
 
-On the agreed page:
-- **Style guide.** Create `Video – 00 Style guide` with the palette, Poppins type scale, 120 px margins and the subtitle band (bottom 130 px).
-- **Components.** Create two: a scene header (kicker + title, as text properties) and a chip.
-- **Scene frames.** One 1920×1080 frame per scene, named `Video – NN Name`, in one row. Use navy `#0e1530` for the title, section cards and closing, and white for content. Each system keeps one colour throughout.
+Every scene that is not a recording is a 1920×1080 image in `compose/assets/img/scenes/sNN.png`. Build them in HTML unless the user asked for Figma; the rules below apply to both.
+
+**HTML (default).** Write one page per scene in `compose/scenes_html/sNN.html`, all sharing `compose/scenes_html/style.css`:
+- the style guide as CSS variables (palette, Poppins type scale, 120 px margins, subtitle band) and two reusable classes, a scene header (kicker + title) and a chip;
+- paper figures as `<img>` of the 300 dpi PNGs in `compose/assets/img/figures/`;
+- screenshot each page at 1920×1080: `SHOT_SIZE=1920x1080 node scripts/shot.mjs "file://$PWD/compose/scenes_html/sNN.html" compose/assets/img/scenes/sNN.png 1500`.
+
+**Figma (optional).** On the agreed page, create `Video – 00 Style guide` and the two components (scene header with kicker + title as text properties, and a chip), then one frame per scene named `Video – NN Name`, in one row.
+
+**Both:**
+- **Style guide.** The palette, Poppins type scale, 120 px margins and the subtitle band (bottom 130 px).
+- **Scene frames.** One 1920×1080 frame per scene. Use navy `#0e1530` for the title, section cards and closing, and white for content. Each system keeps one colour throughout.
 - **Paper figures.**
   - Replicate them identically: render the PDF at 300 dpi, measure, and map the coordinates.
   - Use Noto Sans when the paper uses DejaVu; fall back to Inter for glyphs it lacks (− ← →).
@@ -91,8 +100,8 @@ On the agreed page:
 - **Placement.**
   - Nothing important goes in the subtitle band.
   - Elements that appear progressively get their own clear box, so `builds` can reveal them.
-- **Review.** Screenshot every frame and fix it before moving on.
-- **Export.** Use `get_screenshot(nodeId, maxDimension: 1920)` + `curl` to `compose/assets/img/scenes/sNN.png`.
+- **Review.** Look at every frame and fix it before moving on.
+- **Export (Figma only).** Use `get_screenshot(nodeId, maxDimension: 1920)` + `curl` to `compose/assets/img/scenes/sNN.png`.
 - **Anonymous videos.** Leave out the authors line entirely; add no placeholder text.
 
 ## 3. Voice

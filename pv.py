@@ -438,7 +438,7 @@ def status(videos: Path):
     img = [s for s in scenes if s[1] == 'img']; rec = [s for s in scenes if s[1] == 'rec']
     pngs = [videos / f'compose/assets/img/scenes/{s[2]}.png' for s in img]
     missing_png = [p.name for p in pngs if not p.exists()]
-    if not scenes: r.bad('3 storyboard (Figma → scenes PNG)', 'SCENES empty in compose/scenes.py'); nxt.append('storyboard in Figma, export frames, list them in scenes.py')
+    if not scenes: r.bad('3 storyboard (HTML/Figma → scenes PNG)', 'SCENES empty in compose/scenes.py'); nxt.append('build the scenes (HTML in compose/scenes_html/, or Figma), export PNGs, list them in scenes.py')
     else: (r.bad if missing_png else r.ok)('3 storyboard', f'{len(img) - len(missing_png)}/{len(img)} scene PNGs' + (f'; missing {missing_png[:4]}' if missing_png else ''))
     voice = videos / 'compose/assets/voice'
     sids = sorted(p.stem for p in voice.glob('S*.txt') if not p.stem.endswith('.cap'))
