@@ -24,7 +24,7 @@ const LEAD = T.LEAD, TAIL = T.TAIL, EXTRA = T.EXTRA ?? {};
 export const words = (sid) => { const w = JSON.parse(fs.readFileSync(`${VOICE}/${sid}.words.json`)); return w.words ?? w; };
 const dur = (sid) => +(LEAD + words(sid).at(-1).end + TAIL + (EXTRA[sid] ?? 0)).toFixed(2);
 // scene time of the nth spoken word starting with tok. Use the words as Parakeet transcribed them, with alternatives:
-// cue('S10', ['fato', 'far']), cue('S12', ['fifteen', '15']).
+// cue('S05', ['numpy', 'num']), cue('S12', ['fifteen', '15']).
 export const cue = (sid, tok, nth = 1) => {
   for (const t of [].concat(tok)) {
     let n = 0;

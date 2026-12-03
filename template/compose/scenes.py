@@ -1,4 +1,4 @@
-"""Scenes of THIS paper's video (the engine is build.py; worked example: [Video-Template]/examples/legalxai/scenes.py).
+"""Scenes of THIS paper's video (the engine is build.py; worked example: $KIT/examples/.../scenes.py).
 
 SCENES  order of the film: (scene id, kind, source, options)
           kind 'img': source = PNG name in assets/img/scenes/ (Figma frame "Video – NN …" exported at 1920x1080)

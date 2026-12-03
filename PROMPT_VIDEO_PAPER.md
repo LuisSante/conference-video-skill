@@ -89,7 +89,7 @@ Revisa cada frame con `get_screenshot` antes de seguir.
 ### 2. Guion
 - `SCRIPT.md` lleva la tabla de escenas, el texto de voz de cada una, lo que se ve, las acciones de grabación y una tabla de pronunciación.
 - Por escena se crean dos archivos:
-  - `compose/assets/voice/Sxx.txt`: texto para la voz, con nombres escritos como deben sonar (p. ej. "LegalXplain" → "Legal Explain").
+  - `compose/assets/voice/Sxx.txt`: texto para la voz, con nombres escritos como deben sonar (p. ej. "NumPy" → "Num Pie").
   - `Sxx.cap.txt`: el mismo texto con la ortografía correcta, para los subtítulos.
 
 ### 3. Voz
@@ -110,7 +110,7 @@ Revisa cada frame con `get_screenshot` antes de seguir.
   - cursor genérico con pulso al hacer clic;
   - oculta los widgets flotantes (feedback, chat);
   - pinta un timecode que `timecode.py` y `retime.py` usan para corregir el tiempo que pierde la grabación.
-- **Acciones:** cada acción se dispara en `cue(escena, palabra)`, tomado de `Sxx.words.json`. Usa como tokens las palabras **tal como las transcribió Parakeet**, con alternativas: `['fato', 'far', …]`.
+- **Acciones:** cada acción se dispara en `cue(escena, palabra)`, tomado de `Sxx.words.json`. Usa como tokens las palabras **tal como las transcribió Parakeet**, con alternativas: `['numpy', 'num']`.
 - **Ninguna acción debe bloquear a las siguientes:**
   - para hacer scroll, usa `h.smooth(sel, d)`, que anima el contenedor en la página y vuelve enseguida; nada de bucles de `mouse.wheel`;
   - no lances dos scrolls que se solapen en el mismo contenedor.

@@ -1,106 +1,120 @@
-# Video-Template: kit para el video de cualquier paper
+# conference-video-skill
 
-Este kit produce el video de presentación de un paper con el mismo flujo y la misma calidad que `legalxai_v2.mp4` (EuroVis 2027): storyboard y figuras en Figma, voz Kokoro, grabaciones reales con zoom, composición en HyperFrames con subtítulos, render y compresión.
+A Claude Code skill and toolkit that turns a research paper into a conference presentation video, with the same workflow and quality every time.
 
-## Instalación (desde GitHub)
+**What it produces:** a 1080p video with a narrated script, scene frames designed in Figma (paper figures reproduced faithfully), screen recordings of the real systems synced to the voice with zooms, subtitles, and a compressed copy for upload.
 
-Requisitos: Linux o macOS, `git`, `curl` y [Claude Code](https://claude.com/claude-code). En Claude hay que tener activo el conector de **Figma**.
+**How it works:**
+
+1. Reads the paper (LaTeX, PDF or Word) and extracts its text, sections and figures.
+2. Asks once for what the paper doesn't say: venue, anonymity, length, voice, systems to demo.
+3. Proposes a script that follows the paper's structure and waits for your approval.
+4. Builds the storyboard in Figma, generates the voice locally (Kokoro), records the systems (Playwright), composes the video (HyperFrames), and renders it.
+5. Reports what it checked and what it didn't.
+
+## Installation
+
+Requirements: Linux or macOS, `git`, `curl` and [Claude Code](https://claude.com/claude-code) with the **Figma** connector enabled.
 
 ```bash
-git clone https://github.com/<usuario>/conference-video-skill.git ~/conference-video-skill
+git clone https://github.com/<user>/conference-video-skill.git ~/conference-video-skill
 bash ~/conference-video-skill/setup.sh
 ```
 
-- **Qué hace `setup.sh`:** instala todo y enlaza la skill en `~/.claude/skills/paper-video`.
-- **No muevas la carpeta clonada después:** la skill es un enlace hacia ella. Si la mueves, vuelve a correr `setup.sh`.
-- **Actualizar:** `cd ~/conference-video-skill && git pull`. Las mejoras de la skill y de los motores se aplican a los videos nuevos.
-- **Comprobar:** abre Claude Code y escribe `/paper-video`. Si aparece, quedó instalada.
+- **What `setup.sh` does:** installs every tool and links the skill into `~/.claude/skills/paper-video`. It is safe to run again.
+- **Don't move the cloned folder afterwards:** the skill is a link to it. If you move it, run `setup.sh` again.
+- **Update:** `cd ~/conference-video-skill && git pull`. Improvements apply to new videos.
+- **Check:** open Claude Code and type `/paper-video`. If it appears, the skill is installed.
 
-## Subcomandos
+## Usage
 
-En Claude Code: `/paper-video <subcomando>`. En la terminal: `pv <subcomando>`.
+In Claude Code, from your paper's folder:
 
-| Subcomando | Qué hace |
+> make the conference video of the paper in `<paper folder>`
+
+or use a subcommand directly: `/paper-video <subcommand>` in Claude Code, or `pv <subcommand>` in the terminal.
+
+| Subcommand | What it does |
 |---|---|
-| `install` | Instala o repara las herramientas (`setup.sh`) |
-| `doctor [Videos]` | Revisa herramientas y, si le das la carpeta, también el material, los sistemas (si responden y cómo arrancarlos) y los logins. Marca ✅ ⚠️ ❌ |
-| `new <paper>` | Crea `<paper>/Videos/`, lee el paper (LaTeX, PDF o Word), convierte las figuras a PNG de 300 dpi, deja un resumen en `inputs/paper/summary.md` y rellena `inputs/video.yaml` |
-| `scan [Videos]` | Vuelve a leer el paper después de añadir material |
-| `status [Videos]` | En qué paso va el video (1–7), qué quedó desactualizado y qué sigue |
-| `render [Videos]` | Compila, revisa, renderiza `renders/<nombre>_vN.mp4` y hace la copia comprimida |
+| `install` | Installs or repairs the tools (`setup.sh`) |
+| `doctor [Videos]` | Checks the tools and, given a video folder, the material, the systems (whether they respond and how to start them) and the logins. Marks ✅ ⚠️ ❌ |
+| `new <paper>` | Creates `<paper>/Videos/`, reads the paper, converts its figures to 300 dpi PNG, writes a summary to `inputs/paper/summary.md` and prefills `inputs/video.yaml` |
+| `scan [Videos]` | Reads the paper again after adding material |
+| `status [Videos]` | Which stage the video is at (1–7), what is out of date, and what comes next |
+| `render [Videos]` | Builds, checks, renders `renders/<name>_vN.mp4` and writes the compressed copy |
 
-`inputs/video.yaml` es el único sitio con la configuración del video: conferencia, anonimato, voz, límites, paper, Figma y sistemas de las demos. Las credenciales nunca van ahí: solo el nombre de sus variables.
+`inputs/video.yaml` holds every setting of a video: venue, anonymity, voice, limits, paper, Figma file and the systems to demo. Credentials never go there, only the names of their environment variables.
 
-## Uso
+## Tools
 
-1. **Una vez por máquina:** `bash setup.sh`. Instala conda (si falta), el env `hfvideo`, Kokoro, Parakeet, Playwright + Chromium y las skills de HyperFrames, y registra la skill `paper-video` en Claude Code. Se puede volver a correr sin problema.
-2. **En Claude Code**, dentro del paper: *"haz el video del paper en `<carpeta del paper>`"*. Claude carga la skill `paper-video` y:
-   - crea `<paper>/Videos/` con `new_video.sh`;
-   - lee el paper y te pide en un solo mensaje lo que falte: conferencia, si es anónimo, duración, voz, sistemas a mostrar con su URL y su caso, credenciales, archivo de Figma y material;
-   - te propone el guion y espera tu visto bueno;
-   - hace el storyboard en Figma, la voz, las grabaciones, la composición, el render y la versión comprimida;
-   - al final te dice qué revisó y qué no.
-
-Sin Claude, también se puede crear la carpeta a mano con `bash new_video.sh <carpeta del paper>`.
-
-Además hace falta el conector de **Figma** activo en Claude.
-
-## Contenido
-
-| Ruta | Qué es |
+| Tool | Used for |
 |---|---|
-| `setup.sh` | Instalador de las herramientas |
-| `pv`, `pv.py` | Comando con los subcomandos (`setup.sh` lo enlaza en `~/.local/bin/pv`) |
-| `template/inputs/video.yaml` | Configuración del video, una por paper |
-| `new_video.sh` | Crea `<paper>/Videos/` desde `template/`. `node_modules` es un enlace a las herramientas compartidas (`~/.cache/paper-video/tools`), así que no copia nada pesado al paper |
-| `skill/SKILL.md` | El flujo completo que sigue Claude. Está enlazado en `~/.claude/skills/paper-video`, así que lo que edites aquí se aplica directamente |
-| `template/` | Lo que se copia a cada paper |
-| `template/scripts/record.mjs`, `template/compose/build.py` | Motores genéricos: grabación y composición. **No se editan por paper** |
-| `template/sessions.mjs` | **Por paper:** qué se graba de cada sistema, con login, clics sincronizados con palabras de la voz y marcas para el zoom |
-| `template/compose/scenes.py` | **Por paper:** orden de escenas, apariciones sincronizadas con la voz y zooms de cámara |
-| `template/timing.json` | LEAD, TAIL y pausas extra por escena, compartidos por grabación y composición |
-| `template/SCRIPT.md` | Plantilla del guion: escenas, texto de voz, estilo y tabla de pronunciación |
-| `template/scripts/*` | Ayudas: `tts_chunked.sh`, `voice_samples.sh`, `login.mjs`, `probe/labels/textprobe/shot.mjs`, `contact_sheet.sh`, `draw_builds.py`, `tile.py`, `compress.sh`, `speedup.py`, `make_gifs.sh`, `timecode.py`, `retime.py` |
-| `examples/legalxai/` | El video de referencia: `SCRIPT.md`, `sessions.mjs`, `scenes.py` y `timing.json` usados para `legalxai_v2.mp4` |
+| conda env `hfvideo` | Node, Python 3.11, ffmpeg and the Python libraries |
+| HyperFrames | Composing the video in HTML + GSAP, checking it and rendering it |
+| Kokoro-82M | Local text-to-speech (male and female English voices) |
+| Parakeet | Word timings, for subtitles and for syncing recordings to the voice |
+| Playwright + Chromium | Recording the real interfaces at 2× resolution |
+| Figma connector | Storyboard frames and paper figures |
+| ffmpeg, Pillow | Re-timing, contact sheets, compression, GIFs |
 
-## Estructura de `<paper>/Videos/`
+## Contents
+
+| Path | What it is |
+|---|---|
+| `setup.sh` | Tool installer |
+| `pv`, `pv.py` | The command with the subcommands (`setup.sh` links it to `~/.local/bin/pv`) |
+| `new_video.sh` | Creates `<paper>/Videos/` from `template/`. `node_modules` links to the shared tools (`~/.cache/paper-video/tools`), so nothing heavy is copied into the paper |
+| `skill/SKILL.md` | The full workflow Claude follows. It is linked into `~/.claude/skills/`, so edits apply immediately |
+| `template/` | What is copied into each paper |
+| `template/inputs/video.yaml` | Video settings, one per paper |
+| `template/scripts/record.mjs`, `template/compose/build.py` | Generic recording and composition engines. **Not edited per paper** |
+| `template/sessions.mjs` | **Per paper:** what to record in each system: login, clicks synced to words of the voice, and zoom marks |
+| `template/compose/scenes.py` | **Per paper:** scene order, reveals synced to the voice, and camera zooms |
+| `template/timing.json` | Lead, tail and extra pauses per scene, shared by recording and composition |
+| `template/SCRIPT.md` | Script template: scenes, spoken text, style and pronunciation table |
+| `template/scripts/*` | Helpers: `tts_chunked.sh`, `voice_samples.sh`, `login.mjs`, `probe/labels/textprobe/shot.mjs`, `contact_sheet.sh`, `draw_builds.py`, `tile.py`, `compress.sh`, `speedup.py`, `make_gifs.sh`, `timecode.py`, `retime.py` |
+| `examples/` | A complete reference project (`SCRIPT.md`, `sessions.mjs`, `scenes.py`, `timing.json`) to read before starting a new one |
+
+## Layout of `<paper>/Videos/`
 
 ```
 Videos/
   env.sh  timing.json  sessions.mjs  SCRIPT.md  .gitignore
-  scripts/                          motores y ayudas
-  clips/                            tomas grabadas (+ auth.json, ignorado)
+  inputs/   video.yaml  paper/ (summary, text, figure list)
+  scripts/  engines and helpers
+  clips/    recorded takes (+ auth.json, ignored)
   compose/  build.py  scenes.py  index.html  compositions/
             assets/voice/Sxx.{txt,cap.txt,wav,words.json}
-            assets/img/scenes/sNN.png      (frames de Figma 1920×1080)
-            assets/img/figures/            (material extra)
-            assets/video/                  (copias de las tomas)
-  renders/  <nombre>_vN.mp4  <nombre>_vN_small.mp4
+            assets/img/scenes/sNN.png    (Figma frames, 1920×1080)
+            assets/img/figures/          (paper figures, 300 dpi)
+            assets/video/                (copies of the takes)
+  renders/  <name>_vN.mp4  <name>_vN_small.mp4
 ```
 
-El `.gitignore` deja fuera de Overleaf y git lo pesado y lo privado: `node_modules`, tomas, renders y la sesión `auth.json`.
+The `.gitignore` keeps heavy and private files out of git and Overleaf: `node_modules`, takes, renders and the `auth.json` session.
 
-## Comandos (dentro de `Videos/`, después de `source env.sh`)
+## Manual commands
+
+Inside `Videos/`, after `source env.sh`:
 
 ```bash
-bash scripts/voice_samples.sh S02                         # muestras de voces para elegir
-(cd compose && bash ../scripts/tts_chunked.sh S01 S02 …)  # voz + tiempos por palabra
-APP1_USER=… APP1_PASS=… node scripts/login.mjs            # login (credenciales solo en el entorno)
-node scripts/record.mjs <sesión>                          # grabación sincronizada con la voz
-bash scripts/contact_sheet.sh clips/<sesión>.mp4 hoja.png 5 3
-python3 scripts/draw_builds.py                            # comprobar las cajas de las apariciones
+bash scripts/voice_samples.sh S02                         # voice samples to choose from
+(cd compose && bash ../scripts/tts_chunked.sh S01 S02 …)  # voice + word timings
+APP_USER=… APP_PASS=… node scripts/login.mjs              # login (credentials only in the environment)
+node scripts/record.mjs <session>                         # recording synced to the voice
+bash scripts/contact_sheet.sh clips/<session>.mp4 sheet.png 5 3
+python3 scripts/draw_builds.py                            # check the reveal boxes
 (cd compose && python3 build.py && npx hyperframes check --json)
 (cd compose && npx hyperframes snapshot --at 10,20,30)
 (cd compose && npx hyperframes render . -o ../renders/video_v1.mp4 --video-frame-format png)
-bash scripts/compress.sh renders/video_v1.mp4             # o MAXMB=50 para un límite de tamaño
+bash scripts/compress.sh renders/video_v1.mp4             # or MAXMB=50 for a size limit
 ```
 
-## Licencia
+## Improving the kit
 
-MIT (ver `LICENSE`). Cubre el código y los textos de este repositorio. Las herramientas que instala `setup.sh` (HyperFrames, Kokoro, Parakeet, Playwright, ffmpeg…) tienen sus propias licencias.
+- A change to `template/scripts/record.mjs` or `template/compose/build.py` applies to new papers. Existing ones keep their copy; to update them, copy the file into their `Videos/`.
+- A change to `skill/SKILL.md` changes the workflow Claude follows.
 
-## Para mejorar el kit
+## License
 
-- Un cambio en `template/scripts/record.mjs` o `template/compose/build.py` vale para los papers nuevos. Los existentes conservan su copia; si quieres actualizarlos, copia el archivo a su `Videos/`.
-- Un cambio en `skill/SKILL.md` cambia el flujo que sigue Claude.
-- `PROMPT_VIDEO_PAPER.md` es el prompt anterior; la skill lo reemplaza.
+MIT © 2026 Luis Sante Taipe (see `LICENSE`). It covers the code and text in this repository. The tools installed by `setup.sh` (HyperFrames, Kokoro, Parakeet, Playwright, ffmpeg…) have their own licenses.

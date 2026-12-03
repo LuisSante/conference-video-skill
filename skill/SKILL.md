@@ -9,7 +9,7 @@ Kit (from here on `$KIT`): the folder that contains this skill's `skill/` folder
 `KIT=$(dirname "$(readlink -f ~/.claude/skills/paper-video)")` (setup.sh creates that link). If the link is missing, the kit is not installed: ask the user where they cloned it and run `bash <clone>/setup.sh`.
 - `$KIT/setup.sh` installs the tools once per machine.
 - `$KIT/new_video.sh <paper>` creates `<paper>/Videos/` from `$KIT/template/`.
-- `$KIT/examples/legalxai/` holds the reference video: `SCRIPT.md`, `sessions.mjs`, `scenes.py`. Its result (`legalxai_v2.mp4`, 3:34) is the quality bar. Read the example before writing the files of a new paper.
+- `$KIT/examples/` holds a complete reference project: `SCRIPT.md`, `sessions.mjs`, `scenes.py`, `timing.json`. Its result is the quality bar. Read it before writing the files of a new paper.
 
 Talk to the user in Spanish. The video's language is whatever they ask for (English by default).
 
@@ -98,7 +98,7 @@ On the agreed page:
 ## 3. Voice
 
 - **Text files.**
-  - `compose/assets/voice/Sxx.txt` holds the text spelled to be pronounced ("LegalXplain" → "Legal Explain", "LIME" → "Lime").
+  - `compose/assets/voice/Sxx.txt` holds the text spelled to be pronounced ("NumPy" → "Num Pie", "SQL" → "Sequel").
   - `Sxx.cap.txt` holds the correct spelling.
   - Keep the pronunciation table in `SCRIPT.md`.
 - **Generate.** From `compose/`, run `source ../env.sh && bash ../scripts/tts_chunked.sh S01 … Snn`. The script works sentence by sentence (Kokoro drops words in long texts) and transcribes with Parakeet.
@@ -112,9 +112,9 @@ On the agreed page:
 
 1. **Log in** right before recording, because sessions expire: run `node scripts/login.mjs` with the variables set. An `HTTP 401` or a timeout in `prepare` means the session expired.
 2. **Explore the app** with `scripts/shot.mjs`, `probe.mjs`, `labels.mjs` and `textprobe.mjs`. Pick stable selectors and the exact elements worth zooming into.
-   - Example: in LegalAnalytics, three consecutive paragraphs with near-identical blue.
+   - Example: three consecutive paragraphs whose highlight colours are hard to tell apart, when that is the point being made.
 3. **Write `sessions.mjs`** (`apps` + `sessions`; see the example and the header comments):
-   - Cue words: use the words *as Parakeet transcribed them*, with alternatives: `cue('S10', ['fato', 'far'])`.
+   - Cue words: use the words *as Parakeet transcribed them*, with alternatives: `cue('S05', ['numpy', 'num'])`.
    - Scrolling: use `h.smooth(sel, s)`, never wheel loops. Never start two scrolls on the same container at once. `record.mjs` warns when an action runs late.
    - Zoom targets: call `h.mark('name', sel[, sel2])` to save the box the camera should zoom to.
    - Documents: prefer preloaded documents and cached results.

@@ -1,7 +1,7 @@
 """Variable-speed + compressed version of a rendered film.
 Speech plays at SPEECH x, silent stretches inside scenes at SILENT x (a short margin around speech stays at SPEECH x),
 silent section cards at CARD x. Writes the film and its per-scene clips (scene starts mapped through the time warp).
-usage: python3 scripts/speedup.py renders/_raw.mp4 compose/scenes.json renders/legalxai.mp4 renders/scenes [mute]
+usage: python3 scripts/speedup.py renders/_raw.mp4 compose/scenes.json renders/video.mp4 renders/scenes [mute]
 CARDS: comma-separated scene ids without voice (none in the current script), e.g. CARDS=S01,S14
 """
 import json, os, re, subprocess, sys
